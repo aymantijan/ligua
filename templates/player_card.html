@@ -1,0 +1,78 @@
+{% load color_filters %}
+
+<!-- CARTE JOUEUR STYLE FIFA -->
+<div class="player-card-fifa" id="playerCard_{{ player.id }}" data-player-id="{{ player.id }}">
+    
+    <!-- SECTION SUPÉRIEURE: Overall + Position (gauche) | Logo + Team (droite) -->
+    <div class="player-card__header">
+        
+        <!-- Colonne gauche: Overall + Position -->
+        <div class="player-card__info-left">
+            <div class="player-card__overall">{{ player.overall }}</div>
+            <div class="player-card__position">{{ player.position }}</div>
+        </div>
+
+        <!-- Colonne droite: Logo + Team -->
+        <div class="player-card__info-right">
+            <div class="player-card__logo">
+                <img src="{{ player.team.get_logo_url|default:'#' }}" 
+                     alt="{{ player.team.name }}"
+                     class="player-card__logo-img">
+            </div>
+            <div class="player-card__team-name">{{ player.team.name }}</div>
+        </div>
+    </div>
+
+    <!-- SECTION CENTRALE: Image du joueur -->
+    <div class="player-card__image-container">
+        <img src="{{ player.get_image_url }}" 
+             alt="{{ player.common_name }}"
+             class="player-card__image">
+    </div>
+
+    <!-- SECTION NOM + ÉTOILES -->
+    <div class="player-card__name-section">
+        <div class="player-card__rating">
+            {% if player.overall < 50 %}
+                ★☆☆☆☆
+            {% elif player.overall < 60 %}
+                ★★☆☆☆
+            {% elif player.overall < 70 %}
+                ★★★☆☆
+            {% elif player.overall < 80 %}
+                ★★★★☆
+            {% else %}
+                ★★★★★
+            {% endif %}
+        </div>
+        <h2 class="player-card__name">{{ player.common_name }}</h2>
+    </div>
+
+    <!-- SECTION INFOS: Hauteur/Poids/Âge -->
+    <div class="player-card__stats">
+        <div class="player-card__stat">
+            <span class="player-card__stat-value">{{ player.height_cm }}</span>
+            <span class="player-card__stat-label">cm</span>
+        </div>
+        <div class="player-card__stat">
+            <span class="player-card__stat-value">{{ player.weight_kg }}</span>
+            <span class="player-card__stat-label">kg</span>
+        </div>
+        <div class="player-card__stat">
+            <span class="player-card__stat-value">{{ player.age }}</span>
+            <span class="player-card__stat-label">ans</span>
+        </div>
+    </div>
+
+    <!-- SECTION INFOS JOUEUR: Pied + Style -->
+    <div class="player-card__footer">
+        <div class="player-card__footer-item">
+            <div class="player-card__footer-label">Pied</div>
+            <div class="player-card__footer-value">{{ player.get_preferred_foot_display }}</div>
+        </div>
+        <div class="player-card__footer-item">
+            <div class="player-card__footer-label">Style</div>
+            <div class="player-card__footer-value">{{ player.playing_style|default:"N/A" }}</div>
+        </div>
+    </div>
+</div>

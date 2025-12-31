@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Galerie - Ligua{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/gallery.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 gallery-container">
+    <!-- Titre -->
+    <div class="gallery-header mb-5">
+        <h1>Galerie</h1>
+        {% if selected_season %}
+        <p class="text-muted">Saison: <strong>{{ selected_season.name }}</strong></p>
+        {% endif %}
+    </div>
+
+    <!-- Sélecteur de Saison -->
+    <div class="season-selector mb-5">
+        <form method="get" class="form-inline">
+            <label for="seasonSelect" class="mr-3">Choisir une saison:</label>
+            <select name="season" id="seasonSelect" class="form-control w-auto" onchange="this.form.submit()">
+                <option value="">-- Tous les saisons --</option>
+                {% for season in seasons %}
+                <option value="{{ season.id }}" {% if season.id == selected_season.id %}selected{% endif %}>
+                    {{ season.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <!-- Photos -->
+    {% if photos %}
+    <div class="gallery-section">
+        <h2 class="section-title mb-4">📸 Photos</h2>
+        <div class="gallery-grid photos-grid">
+            {% for item in photos %}
+            <div class="gallery-item photo-item">
+                <a href="{{ item.image.url }}" data-lightbox="photos" data-title="{{ item.title }}">
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}" class="gallery-image">
+                    <div class="gallery-overlay">
+                        <span class="view-btn">Voir</span>
+                    </div>
+                </a>
+                <div class="gallery-info">
+                    <h4 class="gallery-title">{{ item.title }}</h4>
+                    {% if item.description %}
+                    <p class="gallery-description">{{ item.description|truncatewords:15 }}</p>
+                    {% endif %}
+                    <small class="gallery-date">{{ item.uploaded_at|date:"d M Y" }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Vidéos -->
+    {% if videos %}
+    <div class="gallery-section mt-5">
+        <h2 class="section-title mb-4">🎬 Vidéos</h2>
+        <div class="gallery-grid videos-grid">
+            {% for item in videos %}
+            <div class="gallery-item video-item">
+                <div class="video-container">
+                    <div class="video-thumbnail">
+                        {% if item.get_thumbnail %}
+                        <img src="{{ item.get_thumbnail }}" alt="{{ item.title }}" class="video-poster">
+                        {% endif %}
+                        <div class="play-icon">▶</div>
+                    </div>
+                    <a href="{{ item.get_video_embed_url }}" class="video-link" data-lity>
+                        <div class="video-overlay">
+                            <span class="play-btn">Lire</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="gallery-info">
+                    <h4 class="gallery-title">{{ item.title }}</h4>
+                    {% if item.description %}
+                    <p class="gallery-description">{{ item.description|truncatewords:15 }}</p>
+                    {% endif %}
+                    <small class="gallery-date">{{ item.uploaded_at|date:"d M Y" }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Aucun contenu -->
+    {% if not gallery_items %}
+    <div class="alert alert-info text-center">
+        <p>Aucun contenu disponible pour cette saison.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Scripts pour les vidéos -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lity/3.1.1/lity.min.js"></script>
+{% endblock %}

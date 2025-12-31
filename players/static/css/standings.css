@@ -1,0 +1,136 @@
+.standings-container {
+    padding: 20px 0;
+}
+
+.standings-header {
+    background: white;
+    padding: 20px;
+    border-radius: var(--border-radius);
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.standings-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin: 0;
+}
+
+.season-selector {
+    min-width: 200px;
+}
+
+.standings-table {
+    background: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.standings-table .table {
+    margin-bottom: 0;
+}
+
+.standings-table .table th {
+    background: linear-gradient(135deg, var(--dark) 0%, #5f6368 100%);
+    text-align: center;
+}
+
+.standings-table .table th:first-child {
+    text-align: left;
+}
+
+.standings-table .table td {
+    text-align: center;
+    font-weight: 500;
+}
+
+.standings-table .table td:first-child {
+    text-align: left;
+}
+
+.position {
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 40px;
+    text-align: center;
+}
+
+.team-cell {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.team-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.team-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.team-name {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.points {
+    font-weight: 700;
+    color: var(--secondary);
+    font-size: 1.1rem;
+}
+
+.promoted {
+    background-color: #d4edda;
+}
+
+.relegated {
+    background-color: #f8d7da;
+}
+
+.playoff {
+    background-color: #fff3cd;
+}
+
+@media (max-width: 768px) {
+    .standings-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .standings-title {
+        font-size: 1.2rem;
+    }
+
+    .season-selector {
+        width: 100%;
+    }
+
+    .standings-table .table {
+        font-size: 0.9rem;
+    }
+
+    .team-cell {
+        gap: 10px;
+    }
+
+    .team-logo {
+        width: 30px;
+        height: 30px;
+    }
+}

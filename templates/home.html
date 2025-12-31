@@ -1,0 +1,621 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Accueil - Ligua{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<style>
+    /* ========================================== */
+    /* TOP JOUEURS PAR CATÉGORIE */
+    /* ========================================== */
+    .top-players-section {
+        background: linear-gradient(135deg, var(--color-bg-1) 0%, var(--color-bg-2) 100%);
+        padding: 50px 30px;
+        border-radius: 12px;
+        border: 2px solid #000;
+        border-left: 4px solid var(--color-primary);
+        margin-bottom: 40px;
+        border-bottom: 2px solid #000;
+        padding-bottom: 50px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+        font-size: 1.8rem;
+        color: #000;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .section-title i {
+        color: var(--color-primary);
+        margin-right: 10px;
+    }
+
+    /* Grille des catégories */
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 30px;
+        margin-bottom: 20px;
+    }
+
+    .category-card {
+        background: var(--color-surface);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--color-card-border);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition: box-shadow 0.3s ease;
+    }
+
+    .category-card:hover {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Header de la catégorie - SOULIGNÉ */
+    .category-header {
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+        color: white;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 3px solid #000;
+    }
+
+    .category-title {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #000;
+    }
+
+    /* Liste des joueurs */
+    .players-list {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .player-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        animation: slideIn 0.5s ease forwards;
+        opacity: 0;
+        position: relative;
+        border-radius: 0;
+        overflow: hidden;
+        transition: background-color 0.3s ease;
+        padding: 15px;
+        border-bottom: 1px solid #000;
+    }
+
+    .player-item:last-child {
+        border-bottom: none;
+    }
+
+    .player-item:hover {
+        background-color: var(--color-secondary);
+    }
+
+    @keyframes slideIn {
+        to {
+            opacity: 1;
+        }
+    }
+
+    .rank {
+        font-size: 16px;
+        font-weight: 700;
+        color: #000000;
+        width: 40px;
+        height: 40px;
+        text-align: center;
+        background: var(--color-primary);
+        padding: 0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        flex-shrink: 0;
+    }
+
+    .player-card-mini {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .player-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .player-name {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #000;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .player-pos {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .player-team {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .team-logo-mini {
+        width: 18px;
+        height: 18px;
+        border-radius: 3px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .player-rating {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    /* ========================================== */
+    /* OVERALL BADGE - CONDITIONS DE COULEURS */
+    /* ========================================== */
+    .overall-badge {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Excellent (> 89) */
+    .overall-badge.excellent {
+        background-color: rgb(2, 254, 197) !important;
+        color: #000 !important;
+    }
+
+    /* Very Good (79-89) */
+    .overall-badge.very-good {
+        background-color: rgb(168, 254, 2) !important;
+        color: #000 !important;
+    }
+
+    /* Good (69-78) */
+    .overall-badge.good {
+        background-color: rgb(251, 178, 6) !important;
+        color: #000 !important;
+    }
+
+    /* Poor (< 69) */
+    .overall-badge.poor {
+        background-color: rgb(253, 55, 48) !important;
+        color: #fff !important;
+    }
+
+    .player-link-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        cursor: pointer;
+    }
+
+    /* ========================================== */
+    /* MATCHDAY INFO */
+    /* ========================================== */
+    .matchday-info {
+        background: linear-gradient(135deg, var(--color-bg-3) 0%, var(--color-bg-4) 100%);
+        padding: 20px;
+        border-radius: 8px;
+        margin: 30px 0 20px 0;
+        border-left: 4px solid var(--color-primary);
+    }
+
+    .matchday-info h3 {
+        margin: 0 0 8px 0;
+        color: #000;
+        font-size: 1.5rem;
+    }
+
+    .matchday-info p {
+        margin: 0;
+        color: #666;
+        font-size: 0.95rem;
+    }
+
+    /* ========================================== */
+    /* MATCH CARDS */
+    /* ========================================== */
+    .match-card {
+        background: var(--color-surface);
+        border-radius: 10px;
+        border: 1px solid var(--color-card-border);
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        animation: fadeInUp 0.6s ease forwards;
+        opacity: 0;
+        margin-bottom: 20px;
+    }
+
+    @keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .match-card {
+        animation-fill-mode: both;
+    }
+
+    .match-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .match-header {
+        background: var(--color-secondary);
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .match-date {
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .match-date i {
+        margin-right: 6px;
+        color: var(--color-primary);
+    }
+
+    .match-status {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+        background: var(--color-secondary);
+        color: #000;
+    }
+
+    .match-status.status-finished {
+        background: rgba(33, 128, 141, 0.2);
+        color: var(--color-primary);
+    }
+
+    .match-status.status-scheduled {
+        background: rgba(168, 75, 47, 0.2);
+        color: var(--color-warning);
+    }
+
+    .match-status.status-live {
+        background: rgba(192, 21, 47, 0.2);
+        color: var(--color-error);
+    }
+
+    .match-body {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    .team-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+    }
+
+    .team-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid var(--color-border);
+    }
+
+    .team-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .team-name {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #000;
+        word-break: break-word;
+    }
+
+    .score-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 0 20px;
+    }
+
+    .score {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--color-primary);
+    }
+
+    /* ========================================== */
+    /* NO MATCHES & ALERTS */
+    /* ========================================== */
+    .no-matches {
+        background: var(--color-secondary);
+        padding: 30px;
+        border-radius: 8px;
+        text-align: center;
+        border-left: 4px solid var(--color-warning);
+    }
+
+    .no-matches p {
+        margin: 0;
+        color: #000;
+        font-size: 1rem;
+    }
+
+    .no-matches i {
+        margin-right: 8px;
+        color: var(--color-warning);
+    }
+
+    /* ========================================== */
+    /* RESPONSIVE */
+    /* ========================================== */
+    @media (max-width: 768px) {
+        .categories-grid {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .top-players-section {
+            padding: 30px 20px 50px 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+        }
+
+        .match-body {
+            flex-direction: column;
+            padding: 15px;
+        }
+
+        .team-section {
+            width: 100%;
+        }
+
+        .score-section {
+            padding: 10px 0;
+            border-top: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .overall-badge {
+            width: 40px;
+            height: 40px;
+            font-size: 14px;
+        }
+
+        .player-item {
+            gap: 12px;
+            padding: 12px;
+        }
+
+        .rank {
+            width: 35px;
+            height: 35px;
+            font-size: 14px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .categories-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .top-players-section {
+            padding: 25px 15px 50px 15px;
+        }
+
+        .player-name {
+            font-size: 0.9rem;
+        }
+
+        .rank {
+            width: 32px;
+            height: 32px;
+            font-size: 12px;
+        }
+
+        .overall-badge {
+            width: 36px;
+            height: 36px;
+            font-size: 12px;
+        }
+
+        .match-header {
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .match-date {
+            font-size: 0.85rem;
+        }
+
+        .score {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- ========================================== -->
+    <!-- SECTION 1 : Top 2 joueurs par catégorie -->
+    <!-- ========================================== -->
+    <div class="top-players-section mb-5">
+        <h2 class="section-title mb-4">
+            <i class="fas fa-crown"></i> Meilleurs Joueurs par Poste
+        </h2>
+
+        <div class="categories-grid">
+            {% for category_name, category_data in top_players_by_category.items %}
+            <div class="category-card">
+                <!-- Header de la catégorie -->
+                <div class="category-header">
+                    <h3 class="category-title">{{ category_name }}</h3>
+                </div>
+
+                <!-- Liste des joueurs -->
+                <div class="players-list">
+                    {% for player in category_data.players %}
+                    <div class="player-item" style="animation-delay: {{ forloop.counter0|mul:'0.1' }}s;">
+                        <!-- Numéro de classement -->
+                        <div class="rank">{{ forloop.counter }}</div>
+
+                        <!-- Détails joueur (SANS IMAGE) -->
+                        <div class="player-card-mini">
+                            <div class="player-details">
+                                <h4 class="player-name">{{ player.common_name }}</h4>
+                                <p class="player-pos">{{ player.get_position_display_full }}</p>
+                                <p class="player-team">
+                                    <img src="{{ player.team.get_logo_url }}" alt="{{ player.team.name }}" class="team-logo-mini">
+                                    {{ player.team.name }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Note globale avec conditions de couleurs -->
+                        <div class="player-rating">
+                            <span class="overall-badge {% if player.overall > 89 %}excellent{% elif player.overall >= 79 %}very-good{% elif player.overall >= 69 %}good{% else %}poor{% endif %}">
+                                {{ player.overall }}
+                            </span>
+                        </div>
+
+                        <!-- Lien invisible pour accéder au profil -->
+                        <a href="{% url 'players:player-detail' pk=player.pk %}" class="player-link-overlay"></a>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">Aucun joueur disponible</p>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SECTION 2 : Journée actuelle et matchs -->
+    <!-- ========================================== -->
+    {% if current_matchday %}
+    <div class="matchday-info">
+        <h3>Journée {{ current_matchday.number }}</h3>
+        {% if current_matchday.name %}
+        <p class="mb-0">{{ current_matchday.name }}</p>
+        {% endif %}
+    </div>
+
+    {% if matches %}
+    <div class="row">
+        {% for match in matches %}
+        <div class="col-lg-6">
+            <!-- Carte de match -->
+            <div class="match-card" style="animation-delay: {{ forloop.counter0|add:'1'|mul:'0.1' }}s;">
+                <!-- Header du match -->
+                <div class="match-header">
+                    <span class="match-date">
+                        <i class="fas fa-clock"></i>
+                        {{ match.match_date|date:"d M Y - H:i" }}
+                    </span>
+                    <span class="match-status status-{{ match.status|lower }}">
+                        {{ match.get_status_display_nice }}
+                    </span>
+                </div>
+
+                <!-- Corps du match -->
+                <div class="match-body">
+                    <!-- Équipe à domicile -->
+                    <div class="team-section">
+                        <div class="team-logo">
+                            <img src="{{ match.home_team.get_logo_url }}" alt="{{ match.home_team.name }}">
+                        </div>
+                        <div class="team-name">{{ match.home_team.name }}</div>
+                    </div>
+
+                    <!-- Score -->
+                    <div class="score-section">
+                        <p class="score">{{ match.home_team_goals }} - {{ match.away_team_goals }}</p>
+                    </div>
+
+                    <!-- Équipe à l'extérieur -->
+                    <div class="team-section">
+                        <div class="team-logo">
+                            <img src="{{ match.away_team.get_logo_url }}" alt="{{ match.away_team.name }}">
+                        </div>
+                        <div class="team-name">{{ match.away_team.name }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Aucun match pour cette journée -->
+    <div class="no-matches">
+        <p><i class="fas fa-info-circle"></i> Aucun match pour cette journée</p>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Aucune journée sélectionnée -->
+    <div class="alert alert-warning" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> Aucune journée sélectionnée actuellement
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

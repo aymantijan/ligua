@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Joueurs - Ligua{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/player_detail.css' %}">
+<style>
+    /* Couleurs conditionnelles pour les notes - Identiques à team_detail.html */
+    .stat-card.excellent {
+        background-color: rgb(2, 254, 197) !important;
+        color: #000 !important;
+    }
+
+    .stat-card.very-good {
+        background-color: rgb(168, 254, 2) !important;
+        color: #000 !important;
+    }
+
+    .stat-card.good {
+        background-color: rgb(251, 178, 6) !important;
+        color: #000 !important;
+    }
+
+    .stat-card.poor {
+        background-color: rgb(253, 55, 48) !important;
+        color: #fff !important;
+    }
+
+    /* Style pour les badges dans le tableau */
+    .rating-badge {
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 14px;
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Tous les Joueurs</h1>
+
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="Rechercher un joueur"
+                           value="{{ request.GET.search }}">
+                </div>
+
+                <div class="col-md-3">
+                    <select name="team" class="form-select">
+                        <option value="">Toutes les equipes</option>
+                        {% for team in teams %}
+                        <option value="{{ team.id }}" {% if request.GET.team|add:'0' == team.id|add:'0' %}selected{% endif %}>
+                            {{ team.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="position" class="form-select">
+                        <option value="">Tous les postes</option>
+                        {% for code, name in positions %}
+                        <option value="{{ code }}" {% if request.GET.position == code %}selected{% endif %}>
+                            {{ name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter"></i> Filtrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tableau des joueurs -->
+    {% if players %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Joueur</th>
+                    <th>Equipe</th>
+                    <th>Poste</th>
+                    <th class="text-center">Overall</th>
+                    <th class="text-center">ATT</th>
+                    <th class="text-center">DRI</th>
+                    <th class="text-center">DEF</th>
+                    <th class="text-center">PAS</th>
+                    <th class="text-center">PHY</th>
+                    <th class="text-center">GK</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                <tr>
+                    <td>
+                        <a href="{% url 'players:player-detail' pk=player.pk %}"
+                           class="text-decoration-none fw-bold">
+                            {{ player.common_name }}
+                        </a>
+                    </td>
+                    <td>{{ player.team.name }}</td>
+                    <td><span class="badge bg-info">{{ player.get_position_display_full }}</span></td>
+
+                    <!-- OVERALL -->
+                    <td class="text-center">
+                        <span class="rating-badge stat-card {% if player.overall > 89 %}excellent{% elif player.overall >= 79 %}very-good{% elif player.overall >= 69 %}good{% else %}poor{% endif %}">
+                            {{ player.overall }}
+                        </span>
+                    </td>
+
+                    <!-- ATTACKING -->
+                    <td class="text-center">
+                        <span class="rating-badge stat-card {% if player.attacking > 89 %}excellent{% elif player.attacking >= 79 %}very-good{% elif player.attacking >= 69 %}good{% else %}poor{% endif %}">
+                            {{ player.attacking }}
+                        </span>
+                    </td>
+
+                    <!-- DRIBBLING -->
+                    <td class="text-center">
+                        <span class="rating-badge stat-card {% if player.dribbling > 89 %}excellent{% elif player.dribbling >= 79 %}very-good{% elif player.dribbling >= 69 %}good{% else %}poor{% endif %}">
+                            {{ player.dribbling }}
+                        </span>
+                    </td>
+
+                    <!-- DEFENDING -->
+                    <td class="text-center">
+                        <span class="rating-badge stat-card {% if player.defending > 89 %}excellent{% elif player.defending >= 79 %}very-good{% elif player.defending >= 69 %}good{% else %}poor{% endif %}">
+                            {{ player.defending }}
+                        </span>
+                    </td>
+
+                    <!-- PASSING -->
+                    <td class="text-center">
+                        <span class="rating-badge stat-card {% if player.passing > 89 %}excellent{% elif player.passing >= 79 %}very-good{% elif player.passing >= 69 %}good{% else %}poor{% endif %}">
+                            {{ player.passing }}
+                        </span>
+                    </td>
+
+                    <!-- PHYSICALITY -->
+                    <td class="text-center">
+                        <span class="rating-badge stat-card {% if player.physicality > 89 %}excellent{% elif player.physicality >= 79 %}very-good{% elif player.physicality >= 69 %}good{% else %}poor{% endif %}">
+                            {{ player.physicality }}
+                        </span>
+                    </td>
+
+                    <!-- GOALKEEPING -->
+                    <td class="text-center">
+                        <span class="rating-badge stat-card {% if player.goalkeeping > 89 %}excellent{% elif player.goalkeeping >= 79 %}very-good{% elif player.goalkeeping >= 69 %}good{% else %}poor{% endif %}">
+                            {{ player.goalkeeping }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Pagination Navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">Premiere</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Precedent</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Derniere</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        <i class="fas fa-info-circle"></i> Aucun joueur trouve.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

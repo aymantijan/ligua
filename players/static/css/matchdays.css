@@ -1,0 +1,128 @@
+.matchdays-container {
+    padding: 20px 0;
+}
+
+.matchday-section {
+    background: white;
+    border-radius: var(--border-radius);
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.matchday-header {
+    background: linear-gradient(135deg, var(--primary) 0%, #1557b0 100%);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.matchday-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.matchday-badge {
+    background-color: var(--warning);
+    color: var(--dark);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.matchday-matches {
+    padding: 20px;
+}
+
+.match-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+.match-item:hover {
+    background-color: var(--light);
+}
+
+.match-item:last-child {
+    border-bottom: none;
+}
+
+.match-teams {
+    flex: 1;
+    display: flex;
+    gap: 30px;
+    align-items: center;
+}
+
+.team-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.team-info img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.team-info .team-name {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.match-score {
+    min-width: 80px;
+    text-align: center;
+}
+
+.match-score .score {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0;
+}
+
+.match-score .status {
+    font-size: 0.85rem;
+    color: #5f6368;
+    margin-top: 5px;
+}
+
+.match-time {
+    color: #5f6368;
+    font-size: 0.9rem;
+    min-width: 150px;
+    text-align: right;
+}
+
+@media (max-width: 768px) {
+    .matchday-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .match-teams {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .team-info {
+        justify-content: space-between;
+    }
+
+    .match-time {
+        text-align: left;
+        min-width: auto;
+    }
+}

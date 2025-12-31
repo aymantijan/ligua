@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tournois - Ligua{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/tournaments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-5">Tournois</h1>
+
+    <div class="tournaments-grid">
+        {% for tournament in tournaments %}
+        <div class="tournament-card">
+            <div class="tournament-image">
+                <img src="{{ tournament.get_logo_url }}" alt="{{ tournament.name }}">
+                <span class="tournament-format">{{ tournament.get_format_display }}</span>
+            </div>
+
+            <div class="tournament-info">
+                <h3>{{ tournament.name }}</h3>
+                <p class="tournament-season">{{ tournament.season.name }}</p>
+
+                <div class="tournament-stats">
+                    <span class="stat">
+                        <i class="fas fa-users"></i> {{ tournament.get_teams_count }}/{{ tournament.max_teams }} équipes
+                    </span>
+                    <span class="stat">
+                        <i class="fas fa-calendar"></i> {{ tournament.start_date|date:"d M Y" }}
+                    </span>
+                </div>
+
+                <a href="{% url 'tournament-detail' tournament.pk %}" class="btn btn-primary w-100">
+                    Voir détails
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

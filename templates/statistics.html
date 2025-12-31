@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Statistiques - Ligua{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/statistics.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 statistics-container">
+    <div class="stats-header">
+        <h1 class="stats-title">Statistiques de Saison</h1>
+        {% if current_season %}
+        <p class="text-muted">Saison: <strong>{{ current_season.name }}</strong></p>
+        {% endif %}
+    </div>
+
+    <div class="stats-grid">
+        <!-- Meilleurs Buteurs -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <h3 class="stat-card-title">Meilleurs Buteurs</h3>
+                <img src="{% static 'images/but.svg' %}" alt="Buts" class="stat-icon-img" style="width: 30px; height: 40px;">
+            </div>
+            <div class="stat-card-body">
+                {% for stat in top_scorers %}
+                <div class="stat-item">
+                    <span class="stat-rank">{{ forloop.counter }}</span>
+                    <div class="stat-player-info">
+                        <div class="stat-player-image">
+                            <img src="{{ stat.player.get_image_url }}" alt="{{ stat.player.common_name }}">
+                        </div>
+                        <div class="stat-player-details">
+                            <a href="{% url 'players:player-detail' pk=stat.player.pk %}" class="stat-player-name">
+                                {{ stat.player.common_name }}
+                            </a>
+                            <span class="stat-player-team">{{ stat.player.team.name }}</span>
+                        </div>
+                    </div>
+                    <span class="stat-value">{{ stat.goals }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-3">Aucune donnee disponible</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Meilleurs Passeurs -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <h3 class="stat-card-title">Meilleurs Passeurs</h3>
+                <img src="{% static 'images/pass.svg' %}" alt="Passes" class="stat-icon-img" style="width: 30px; height: 40px;">
+            </div>
+            <div class="stat-card-body">
+                {% for stat in top_assisters %}
+                <div class="stat-item">
+                    <span class="stat-rank">{{ forloop.counter }}</span>
+                    <div class="stat-player-info">
+                        <div class="stat-player-image">
+                            <img src="{{ stat.player.get_image_url }}" alt="{{ stat.player.common_name }}">
+                        </div>
+                        <div class="stat-player-details">
+                            <a href="{% url 'players:player-detail' pk=stat.player.pk %}" class="stat-player-name">
+                                {{ stat.player.common_name }}
+                            </a>
+                            <span class="stat-player-team">{{ stat.player.team.name }}</span>
+                        </div>
+                    </div>
+                    <span class="stat-value">{{ stat.assists }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-3">Aucune donnee disponible</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Meilleurs Defenseurs -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <h3 class="stat-card-title">Meilleurs Defenseurs</h3>
+                <img src="{% static 'images/shield.png' %}" alt="Shield" class="stat-icon-img" style="width: 30px; height: 40px;">
+            </div>
+            <div class="stat-card-body">
+                {% for stat in top_defenders %}
+                <div class="stat-item">
+                    <span class="stat-rank">{{ forloop.counter }}</span>
+                    <div class="stat-player-info">
+                        <div class="stat-player-image">
+                            <img src="{{ stat.player.get_image_url }}" alt="{{ stat.player.common_name }}">
+                        </div>
+                        <div class="stat-player-details">
+                            <a href="{% url 'players:player-detail' pk=stat.player.pk %}" class="stat-player-name">
+                                {{ stat.player.common_name }}
+                            </a>
+                            <span class="stat-player-team">{{ stat.player.team.name }}</span>
+                        </div>
+                    </div>
+                    <span class="stat-value">{{ stat.clean_sheets }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-3">Aucune donnee disponible</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Meilleurs Gardiens -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <h3 class="stat-card-title">Meilleurs Gardiens</h3>
+                <img src="{% static 'images/gb.png' %}" alt="Clean Sheet" class="stat-icon-img" style="width: 30px; height: 40px;">
+            </div>
+            <div class="stat-card-body">
+                {% for stat in top_goalkeepers %}
+                <div class="stat-item">
+                    <span class="stat-rank">{{ forloop.counter }}</span>
+                    <div class="stat-player-info">
+                        <div class="stat-player-image">
+                            <img src="{{ stat.player.get_image_url }}" alt="{{ stat.player.common_name }}">
+                        </div>
+                        <div class="stat-player-details">
+                            <a href="{% url 'players:player-detail' pk=stat.player.pk %}" class="stat-player-name">
+                                {{ stat.player.common_name }}
+                            </a>
+                            <span class="stat-player-team">{{ stat.player.team.name }}</span>
+                        </div>
+                    </div>
+                    <span class="stat-value">{{ stat.clean_sheets }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-3">Aucune donnee disponible</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Cartons Jaunes -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <h3 class="stat-card-title">Cartons Jaunes</h3>
+                <img src="{% static 'images/cj.png' %}" alt="Carton Jaune" class="stat-icon-img" style="width: 30px; height: 40px;">
+            </div>
+            <div class="stat-card-body">
+                {% for stat in yellow_cards %}
+                <div class="stat-item">
+                    <span class="stat-rank">{{ forloop.counter }}</span>
+                    <div class="stat-player-info">
+                        <div class="stat-player-image">
+                            <img src="{{ stat.player.get_image_url }}" alt="{{ stat.player.common_name }}">
+                        </div>
+                        <div class="stat-player-details">
+                            <a href="{% url 'players:player-detail' pk=stat.player.pk %}" class="stat-player-name">
+                                {{ stat.player.common_name }}
+                            </a>
+                            <span class="stat-player-team">{{ stat.player.team.name }}</span>
+                        </div>
+                    </div>
+                    <span class="stat-value">{{ stat.yellow_cards }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-3">Aucune donnee disponible</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Cartons Rouges -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <h3 class="stat-card-title">Cartons Rouges</h3>
+                <img src="{% static 'images/cr.png' %}" alt="Carton Rouge" class="stat-icon-img" style="width: 30px; height: 40px;">
+            </div>
+            <div class="stat-card-body">
+                {% for stat in red_cards %}
+                <div class="stat-item">
+                    <span class="stat-rank">{{ forloop.counter }}</span>
+                    <div class="stat-player-info">
+                        <div class="stat-player-image">
+                            <img src="{{ stat.player.get_image_url }}" alt="{{ stat.player.common_name }}">
+                        </div>
+                        <div class="stat-player-details">
+                            <a href="{% url 'players:player-detail' pk=stat.player.pk %}" class="stat-player-name">
+                                {{ stat.player.common_name }}
+                            </a>
+                            <span class="stat-player-team">{{ stat.player.team.name }}</span>
+                        </div>
+                    </div>
+                    <span class="stat-value">{{ stat.red_cards }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-3">Aucune donnee disponible</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

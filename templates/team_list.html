@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Equipes - Ligua{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/team_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Toutes les Equipes</h1>
+
+    <!-- Recherche -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" placeholder="Rechercher une equipe"
+                           value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-6">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Grille des equipes -->
+    {% if teams %}
+    <div class="row">
+        {% for team in teams %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <a href="{% url 'players:team-detail' pk=team.pk %}" class="text-decoration-none">
+                <div class="card h-100">
+                    <div style="background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%); padding: 30px; text-align: center;">
+                        <div style="width: 100px; height: 100px; margin: 0 auto; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                            <img src="{{ team.get_logo_url }}" alt="{{ team.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ team.name }}</h5>
+                        <p class="card-text text-muted">{{ team.country }}</p>
+
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <small class="d-block text-muted">Joueurs</small>
+                                <strong class="text-primary">{{ team.get_players_count }}</strong>
+                            </div>
+                            <div class="col-4">
+                                <small class="d-block text-muted">Attaque</small>
+                                <strong class="text-primary">{{ team.get_average_attacking }}</strong>
+                            </div>
+                            <div class="col-4">
+                                <small class="d-block text-muted">Defense</small>
+                                <strong class="text-primary">{{ team.get_average_defense }}</strong>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-eye"></i> Voir l'effectif
+                        </button>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">Premiere</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Precedent</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Derniere</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Aucune equipe trouvee
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,1226 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ team.name }} - Ligua{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/team_detail.css' %}">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&display=swap');
+
+    .position-section {
+        margin-bottom: 60px;
+    }
+
+    .position-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .position-title {
+        color: #333;
+        margin: 0;
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    .position-count {
+        color: #999;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    /* GRILLE SQUAD - Réduite de 25% */
+    .squad-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 22px;
+        margin-top: 20px;
+    }
+
+    /* STATS ÉQUIPE */
+    .team-stats-section {
+        margin-bottom: 40px;
+    }
+
+    .team-header-stats {
+        display: flex;
+        align-items: flex-start;
+        gap: 25px;
+        flex-wrap: wrap;
+    }
+
+    .team-logo {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border: 1px solid;
+        border-color: #e0e0e0 #808080 #808080 #e0e0e0;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .team-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 50%;
+    }
+
+    .team-info-box {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .team-info-box h2 {
+        margin: 0 0 10px 0;
+        color: #333;
+        font-size: 28px;
+    }
+
+    .team-info-box p {
+        margin: 5px 0;
+        color: #666;
+    }
+
+    .team-stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+        gap: 40px 18px;
+        margin-top: 20px;
+    }
+
+    .stat-card-wrapper {
+        display: flex;
+        flex-direction: column;
+        width: fit-content;
+        align-items: center;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        opacity: 0.7;
+        font-weight: 600;
+        color: #333;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .stat-card {
+        padding: 9px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        color: #333;
+        transition: all 0.3s ease;
+        border: 2px solid #ddd;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .stat-value {
+        font-size: 16px;
+        font-weight: bold;
+        display: inline-block;
+        color: black !important;
+    }
+
+    /* Couleurs de background pour les cartes */
+    .stat-card.excellent {
+        background-color: rgb(2, 254, 197);
+    }
+
+    .stat-card.very-good {
+        background-color: rgb(168, 254, 2);
+    }
+
+    .stat-card.good {
+        background-color: rgb(251, 178, 6);
+    }
+
+    .stat-card.poor {
+        background-color: rgb(253, 55, 48);
+    }
+
+    .no-players-section {
+        background: #f9f9f9;
+        padding: 30px;
+        border-radius: 8px;
+        border: 2px dashed #ddd;
+        text-align: center;
+        color: #999;
+        margin-top: 20px;
+    }
+
+    /* Lien de la carte */
+    .player-card-link {
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .squad-grid {
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 18px;
+        }
+
+        .team-header-stats {
+            flex-direction: column;
+        }
+
+        .team-stats-cards {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .squad-grid {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .team-stats-cards {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .team-info-box h2 {
+            font-size: 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <a href="{% url 'players:team-list' %}" class="btn btn-secondary mb-4">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+
+    <!-- Header de l'equipe avec stats globales -->
+    <div class="team-stats-section">
+        <div class="team-header-stats">
+            <!-- Logo Équipe -->
+            <div class="team-logo">
+                <img src="{{ team.get_logo_url|default:'#' }}" alt="{{ team.name }}">
+            </div>
+
+            <!-- Infos équipe -->
+            <div class="team-info-box">
+                <h2>{{ team.name }}</h2>
+                {% if team.country %}
+                <p><strong>Pays:</strong> {{ team.country }}</p>
+                {% endif %}
+                {% if team.description %}
+                <p>{{ team.description }}</p>
+                {% endif %}
+                <p><strong>Joueurs:</strong> {{ players_count }}</p>
+
+                <!-- Stats détaillées -->
+                <div class="team-stats-cards" style=" font-weight: bolder">
+                    <!-- OVERALL -->
+                    <div class="stat-card-wrapper">
+                        <div class="stat-label" style="font-weight: bolder">Overall</div>
+                        <div class="stat-card {% if average_overall > 89 %}excellent{% elif average_overall >= 79 %}very-good{% elif average_overall >= 69 %}good{% else %}poor{% endif %}">
+                            <div class="stat-value">{{ average_overall|floatformat:0 }}</div>
+                        </div>
+                    </div>
+
+                    <!-- DÉFENSE -->
+                    <div class="stat-card-wrapper">
+                        <div class="stat-label" style="font-weight: bolder">Défense</div>
+                        <div class="stat-card {% if average_defense > 89 %}excellent{% elif average_defense >= 79 %}very-good{% elif average_defense >= 69 %}good{% else %}poor{% endif %}">
+                            <div class="stat-value">{{ average_defense|floatformat:0 }}</div>
+                        </div>
+                    </div>
+
+                    <!-- MILIEU -->
+                    <div class="stat-card-wrapper">
+                        <div class="stat-label" style="font-weight: bolder">Milieu</div>
+                        <div class="stat-card {% if average_midfield > 89 %}excellent{% elif average_midfield >= 79 %}very-good{% elif average_midfield >= 69 %}good{% else %}poor{% endif %}">
+                            <div class="stat-value">{{ average_midfield|floatformat:0 }}</div>
+                        </div>
+                    </div>
+
+                    <!-- ATTAQUE -->
+                    <div class="stat-card-wrapper">
+                        <div class="stat-label" style="font-weight: bolder">Attaque</div>
+                        <div class="stat-card {% if average_attacking > 89 %}excellent{% elif average_attacking >= 79 %}very-good{% elif average_attacking >= 69 %}good{% else %}poor{% endif %}">
+                            <div class="stat-value">{{ average_attacking|floatformat:0 }}</div>
+                        </div>
+                    </div>
+
+                    <!-- VITESSE -->
+                    <div class="stat-card-wrapper">
+                        <div class="stat-label" style="font-weight: bolder">Vitesse</div>
+                        <div class="stat-card {% if average_speed > 89 %}excellent{% elif average_speed >= 79 %}very-good{% elif average_speed >= 69 %}good{% else %}poor{% endif %}">
+                            <div class="stat-value">{{ average_speed|floatformat:0 }}</div>
+                        </div>
+                    </div>
+
+                    <!-- FORCE -->
+                    <div class="stat-card-wrapper">
+                        <div class="stat-label" style="font-weight: bolder">Force</div>
+                        <div class="stat-card {% if average_strength > 89 %}excellent{% elif average_strength >= 79 %}very-good{% elif average_strength >= 69 %}good{% else %}poor{% endif %}">
+                            <div class="stat-value">{{ average_strength|floatformat:0 }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Effectif divisé par position -->
+    <div class="squad-section">
+        <h2 style="
+            color: #333;
+            margin: 0 0 40px 0;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #333;
+            font-size: 32px;
+        ">Effectif</h2>
+
+        {% if players %}
+
+            <!-- GARDIENS DE BUT -->
+            {% if goalkeepers %}
+            <div class="position-section">
+                <div class="position-header">
+                    <div>
+                        <h3 class="position-title">Gardiens de But</h3>
+                        <p class="position-count">{{ goalkeepers|length }} joueur{{ goalkeepers|length|pluralize }}</p>
+                    </div>
+                </div>
+                <div class="squad-grid">
+                    {% for player in goalkeepers %}
+                    <a href="{% url 'players:player-detail' pk=player.pk %}" class="player-card-link">
+                        <!-- Carte joueur style FIFA - RÉDUITE DE 25% -->
+                        <div id="playerCard_{{ player.id }}" class="player-card-fifa" style="
+                            width: 210px;
+                            border-radius: 9px;
+                            overflow: hidden;
+                            box-shadow: 0 7.5px 30px rgba(0,0,0,0.5);
+                            border: 2px solid;
+                            border-color: #4a4a4a #1a1a1a #1a1a1a #4a4a4a;
+                            position: relative;
+                            display: flex;
+                            flex-direction: column;
+                            min-height: 337px;
+                            background-image: url('{% static 'images/geo.jpg' %}');
+                            background-size: cover;
+                            background-position: center;
+                            background-repeat: no-repeat;
+                        ">
+                            <!-- TOP SECTION -->
+                            <div style="
+                                padding: 9px;
+                                position: relative;
+                                z-index: 3;
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: flex-start;
+                            ">
+                                <!-- GAUCHE: Overall + Position -->
+                                <div style="
+                                    background: rgba(0,0,0,0.6);
+                                    padding: 6px 9px;
+                                    border-radius: 3px;
+                                    text-align: center;
+                                    backdrop-filter: blur(4px);
+                                ">
+                                    <div style="
+                                        font-size: 21px;
+                                        font-weight: bold;
+                                        color: #fff;
+                                        font-family: 'Bodoni Moda', serif;
+                                        line-height: 1;
+                                    ">{{ player.overall }}</div>
+                                    <div style="
+                                        font-size: 21px;
+                                        color: #fff;
+                                        font-weight: bold;
+                                        text-transform: uppercase;
+                                        font-family: 'Bodoni Moda', serif;
+                                        margin-top: 3px;
+                                        line-height: 1;
+                                    ">{{ player.position }}</div>
+                                </div>
+
+                                <!-- DROITE: Logo + Nom équipe -->
+                                <div style="
+                                    display: flex;
+                                    flex-direction: column;
+                                    align-items: center;
+                                    gap: 6px;
+                                ">
+                                    <div style="
+                                        width: 37px;
+                                        height: 37px;
+                                        background: rgba(255,255,255,0.1);
+                                        border-radius: 3px;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        border: 1px solid #404040;
+                                        backdrop-filter: blur(4px);
+                                    ">
+                                        <img src="{{ player.team.get_logo_url|default:'#' }}" alt="{{ player.team.name }}" style="
+                                            width: 100%;
+                                            height: 100%;
+                                            object-fit: contain;
+                                            padding: 2px;
+                                        ">
+                                    </div>
+                                    <div style="
+                                        color: #ccc;
+                                        font-size: 10px;
+                                        text-transform: uppercase;
+                                        font-weight: bold;
+                                        font-family: 'Bodoni Moda', serif;
+                                        text-align: center;
+                                        max-width: 50px;
+                                        line-height: 1.1;
+                                        background: rgba(0,0,0,0.6);
+                                        padding: 3px 5px;
+                                        border-radius: 3px;
+                                        backdrop-filter: blur(4px);
+                                    ">{{ player.team.name }}</div>
+                                </div>
+                            </div>
+
+                            <!-- MAIN SECTION: Image du joueur -->
+                            <div style="
+                                position: relative;
+                                flex: 1;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                overflow: hidden;
+                            ">
+                                <img src="{{ player.get_image_url }}" alt="{{ player.common_name }}" style="
+                                    width: 60%;
+                                    height: 60%;
+                                    object-fit: contain;
+                                    object-position: center;
+                                ">
+                            </div>
+
+                            <!-- NOM ET ÉTOILES SECTION -->
+                            <div style="
+                                padding: 7px;
+                                text-align: center;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                            ">
+                                <div style="
+                                    text-align: center;
+                                    color: #ffd700;
+                                    margin-bottom: 3px;
+                                    font-size: 8px;
+                                ">
+                                    {% if player.overall < 50 %}
+                                        ★☆☆☆☆
+                                    {% elif player.overall < 60 %}
+                                        ★★☆☆☆
+                                    {% elif player.overall < 70 %}
+                                        ★★★☆☆
+                                    {% elif player.overall < 80 %}
+                                        ★★★★☆
+                                    {% else %}
+                                        ★★★★★
+                                    {% endif %}
+                                </div>
+                                <h2 style="
+                                    color: #fff;
+                                    margin: 0;
+                                    font-size: 12px;
+                                    text-align: center;
+                                    font-weight: bold;
+                                    font-family: 'Bodoni Moda', serif;
+                                ">{{ player.common_name }}</h2>
+                            </div>
+
+                            <!-- INFOS SECTION: Hauteur/Poids/Âge -->
+                            <div style="
+                                padding: 5px;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                                border-top: 1px solid #404040;
+                                border-bottom: 1px solid #404040;
+                            ">
+                                <div style="
+                                    display: flex;
+                                    gap: 9px;
+                                    text-align: center;
+                                    justify-content: center;
+                                ">
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.height_cm }}<span style="font-size: 5px; color: #999;">cm</span></div>
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.weight_kg }}<span style="font-size: 5px; color: #999;">kg</span></div>
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.age }}<span style="font-size: 5px; color: #999;">ans</span></div>
+                                </div>
+                            </div>
+
+                            <!-- BOTTOM SECTION: Pied + Style de jeu -->
+                            <div style="
+                                padding: 6px;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                                border-top: 1px solid #404040;
+                            ">
+                                <div style="
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: center;
+                                ">
+                                    <div style="
+                                        text-align: center;
+                                        flex: 1;
+                                    ">
+                                        <div style="color: #999; font-size: 5px; margin-bottom: 1px; text-transform: uppercase;">Pied</div>
+                                        <div style="color: #fff; font-size: 6px; font-weight: bold;">{{ player.get_preferred_foot_display }}</div>
+                                    </div>
+                                    <div style="
+                                        text-align: center;
+                                        flex: 1;
+                                    ">
+                                        <div style="color: #999; font-size: 5px; margin-bottom: 1px; text-transform: uppercase;">Style</div>
+                                        <div style="color: #fff; font-size: 6px; font-weight: bold;">{{ player.playing_style|default:"N/A" }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- DÉFENSEURS -->
+            {% if defenders %}
+            <div class="position-section">
+                <div class="position-header">
+                    <div>
+                        <h3 class="position-title">Défenseurs</h3>
+                        <p class="position-count">{{ defenders|length }} joueur{{ defenders|length|pluralize }}</p>
+                    </div>
+                </div>
+                <div class="squad-grid">
+                    {% for player in defenders %}
+                    <a href="{% url 'players:player-detail' pk=player.pk %}" class="player-card-link">
+                        <!-- Carte joueur style FIFA - RÉDUITE DE 25% -->
+                        <div id="playerCard_{{ player.id }}" class="player-card-fifa" style="
+                            width: 210px;
+                            border-radius: 9px;
+                            overflow: hidden;
+                            box-shadow: 0 7.5px 30px rgba(0,0,0,0.5);
+                            border: 2px solid;
+                            border-color: #4a4a4a #1a1a1a #1a1a1a #4a4a4a;
+                            position: relative;
+                            display: flex;
+                            flex-direction: column;
+                            min-height: 337px;
+                            background-image: url('{% static 'images/geo.jpg' %}');
+                            background-size: cover;
+                            background-position: center;
+                            background-repeat: no-repeat;
+                        ">
+                            <!-- TOP SECTION -->
+                            <div style="
+                                padding: 9px;
+                                position: relative;
+                                z-index: 3;
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: flex-start;
+                            ">
+                                <!-- GAUCHE: Overall + Position -->
+                                <div style="
+                                    background: rgba(0,0,0,0.6);
+                                    padding: 6px 9px;
+                                    border-radius: 3px;
+                                    text-align: center;
+                                    backdrop-filter: blur(4px);
+                                ">
+                                    <div style="
+                                        font-size: 21px;
+                                        font-weight: bold;
+                                        color: #fff;
+                                        font-family: 'Bodoni Moda', serif;
+                                        line-height: 1;
+                                    ">{{ player.overall }}</div>
+                                    <div style="
+                                        font-size: 21px;
+                                        color: #fff;
+                                        font-weight: bold;
+                                        text-transform: uppercase;
+                                        font-family: 'Bodoni Moda', serif;
+                                        margin-top: 3px;
+                                        line-height: 1;
+                                    ">{{ player.position }}</div>
+                                </div>
+
+                                <!-- DROITE: Logo + Nom équipe -->
+                                <div style="
+                                    display: flex;
+                                    flex-direction: column;
+                                    align-items: center;
+                                    gap: 6px;
+                                ">
+                                    <div style="
+                                        width: 37px;
+                                        height: 37px;
+                                        background: rgba(255,255,255,0.1);
+                                        border-radius: 3px;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        border: 1px solid #404040;
+                                        backdrop-filter: blur(4px);
+                                    ">
+                                        <img src="{{ player.team.get_logo_url|default:'#' }}" alt="{{ player.team.name }}" style="
+                                            width: 100%;
+                                            height: 100%;
+                                            object-fit: contain;
+                                            padding: 2px;
+                                        ">
+                                    </div>
+                                    <div style="
+                                        color: #ccc;
+                                        font-size: 10px;
+                                        text-transform: uppercase;
+                                        font-weight: bold;
+                                        font-family: 'Bodoni Moda', serif;
+                                        text-align: center;
+                                        max-width: 50px;
+                                        line-height: 1.1;
+                                        background: rgba(0,0,0,0.6);
+                                        padding: 3px 5px;
+                                        border-radius: 3px;
+                                        backdrop-filter: blur(4px);
+                                    ">{{ player.team.name }}</div>
+                                </div>
+                            </div>
+
+                            <!-- MAIN SECTION: Image du joueur -->
+                            <div style="
+                                position: relative;
+                                flex: 1;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                overflow: hidden;
+                            ">
+                                <img src="{{ player.get_image_url }}" alt="{{ player.common_name }}" style="
+                                    width: 60%;
+                                    height: 60%;
+                                    object-fit: contain;
+                                    object-position: center;
+                                ">
+                            </div>
+
+                            <!-- NOM ET ÉTOILES SECTION -->
+                            <div style="
+                                padding: 7px;
+                                text-align: center;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                            ">
+                                <div style="
+                                    text-align: center;
+                                    color: #ffd700;
+                                    margin-bottom: 3px;
+                                    font-size: 8px;
+                                ">
+                                    {% if player.overall < 50 %}
+                                        ★☆☆☆☆
+                                    {% elif player.overall < 60 %}
+                                        ★★☆☆☆
+                                    {% elif player.overall < 70 %}
+                                        ★★★☆☆
+                                    {% elif player.overall < 80 %}
+                                        ★★★★☆
+                                    {% else %}
+                                        ★★★★★
+                                    {% endif %}
+                                </div>
+                                <h2 style="
+                                    color: #fff;
+                                    margin: 0;
+                                    font-size: 12px;
+                                    text-align: center;
+                                    font-weight: bold;
+                                    font-family: 'Bodoni Moda', serif;
+                                ">{{ player.common_name }}</h2>
+                            </div>
+
+                            <!-- INFOS SECTION: Hauteur/Poids/Âge -->
+                            <div style="
+                                padding: 5px;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                                border-top: 1px solid #404040;
+                                border-bottom: 1px solid #404040;
+                            ">
+                                <div style="
+                                    display: flex;
+                                    gap: 9px;
+                                    text-align: center;
+                                    justify-content: center;
+                                ">
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.height_cm }}<span style="font-size: 5px; color: #999;">cm</span></div>
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.weight_kg }}<span style="font-size: 5px; color: #999;">kg</span></div>
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.age }}<span style="font-size: 5px; color: #999;">ans</span></div>
+                                </div>
+                            </div>
+
+                            <!-- BOTTOM SECTION: Pied + Style de jeu -->
+                            <div style="
+                                padding: 6px;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                                border-top: 1px solid #404040;
+                            ">
+                                <div style="
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: center;
+                                ">
+                                    <div style="
+                                        text-align: center;
+                                        flex: 1;
+                                    ">
+                                        <div style="color: #999; font-size: 5px; margin-bottom: 1px; text-transform: uppercase;">Pied</div>
+                                        <div style="color: #fff; font-size: 6px; font-weight: bold;">{{ player.get_preferred_foot_display }}</div>
+                                    </div>
+                                    <div style="
+                                        text-align: center;
+                                        flex: 1;
+                                    ">
+                                        <div style="color: #999; font-size: 5px; margin-bottom: 1px; text-transform: uppercase;">Style</div>
+                                        <div style="color: #fff; font-size: 6px; font-weight: bold;">{{ player.playing_style|default:"N/A" }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- MILIEUX DE TERRAIN -->
+            {% if midfielders %}
+            <div class="position-section">
+                <div class="position-header">
+                    <div>
+                        <h3 class="position-title">Milieux de Terrain</h3>
+                        <p class="position-count">{{ midfielders|length }} joueur{{ midfielders|length|pluralize }}</p>
+                    </div>
+                </div>
+                <div class="squad-grid">
+                    {% for player in midfielders %}
+                    <a href="{% url 'players:player-detail' pk=player.pk %}" class="player-card-link">
+                        <!-- Carte joueur style FIFA - RÉDUITE DE 25% -->
+                        <div id="playerCard_{{ player.id }}" class="player-card-fifa" style="
+                            width: 210px;
+                            border-radius: 9px;
+                            overflow: hidden;
+                            box-shadow: 0 7.5px 30px rgba(0,0,0,0.5);
+                            border: 2px solid;
+                            border-color: #4a4a4a #1a1a1a #1a1a1a #4a4a4a;
+                            position: relative;
+                            display: flex;
+                            flex-direction: column;
+                            min-height: 337px;
+                            background-image: url('{% static 'images/geo.jpg' %}');
+                            background-size: cover;
+                            background-position: center;
+                            background-repeat: no-repeat;
+                        ">
+                            <!-- TOP SECTION -->
+                            <div style="
+                                padding: 9px;
+                                position: relative;
+                                z-index: 3;
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: flex-start;
+                            ">
+                                <!-- GAUCHE: Overall + Position -->
+                                <div style="
+                                    background: rgba(0,0,0,0.6);
+                                    padding: 6px 9px;
+                                    border-radius: 3px;
+                                    text-align: center;
+                                    backdrop-filter: blur(4px);
+                                ">
+                                    <div style="
+                                        font-size: 21px;
+                                        font-weight: bold;
+                                        color: #fff;
+                                        font-family: 'Bodoni Moda', serif;
+                                        line-height: 1;
+                                    ">{{ player.overall }}</div>
+                                    <div style="
+                                        font-size: 21px;
+                                        color: #fff;
+                                        font-weight: bold;
+                                        text-transform: uppercase;
+                                        font-family: 'Bodoni Moda', serif;
+                                        margin-top: 3px;
+                                        line-height: 1;
+                                    ">{{ player.position }}</div>
+                                </div>
+
+                                <!-- DROITE: Logo + Nom équipe -->
+                                <div style="
+                                    display: flex;
+                                    flex-direction: column;
+                                    align-items: center;
+                                    gap: 6px;
+                                ">
+                                    <div style="
+                                        width: 37px;
+                                        height: 37px;
+                                        background: rgba(255,255,255,0.1);
+                                        border-radius: 3px;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        border: 1px solid #404040;
+                                        backdrop-filter: blur(4px);
+                                    ">
+                                        <img src="{{ player.team.get_logo_url|default:'#' }}" alt="{{ player.team.name }}" style="
+                                            width: 100%;
+                                            height: 100%;
+                                            object-fit: contain;
+                                            padding: 2px;
+                                        ">
+                                    </div>
+                                    <div style="
+                                        color: #ccc;
+                                        font-size: 10px;
+                                        text-transform: uppercase;
+                                        font-weight: bold;
+                                        font-family: 'Bodoni Moda', serif;
+                                        text-align: center;
+                                        max-width: 50px;
+                                        line-height: 1.1;
+                                        background: rgba(0,0,0,0.6);
+                                        padding: 3px 5px;
+                                        border-radius: 3px;
+                                        backdrop-filter: blur(4px);
+                                    ">{{ player.team.name }}</div>
+                                </div>
+                            </div>
+
+                            <!-- MAIN SECTION: Image du joueur -->
+                            <div style="
+                                position: relative;
+                                flex: 1;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                overflow: hidden;
+                            ">
+                                <img src="{{ player.get_image_url }}" alt="{{ player.common_name }}" style="
+                                    width: 60%;
+                                    height: 60%;
+                                    object-fit: contain;
+                                    object-position: center;
+                                ">
+                            </div>
+
+                            <!-- NOM ET ÉTOILES SECTION -->
+                            <div style="
+                                padding: 7px;
+                                text-align: center;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                            ">
+                                <div style="
+                                    text-align: center;
+                                    color: #ffd700;
+                                    margin-bottom: 3px;
+                                    font-size: 8px;
+                                ">
+                                    {% if player.overall < 50 %}
+                                        ★☆☆☆☆
+                                    {% elif player.overall < 60 %}
+                                        ★★☆☆☆
+                                    {% elif player.overall < 70 %}
+                                        ★★★☆☆
+                                    {% elif player.overall < 80 %}
+                                        ★★★★☆
+                                    {% else %}
+                                        ★★★★★
+                                    {% endif %}
+                                </div>
+                                <h2 style="
+                                    color: #fff;
+                                    margin: 0;
+                                    font-size: 12px;
+                                    text-align: center;
+                                    font-weight: bold;
+                                    font-family: 'Bodoni Moda', serif;
+                                ">{{ player.common_name }}</h2>
+                            </div>
+
+                            <!-- INFOS SECTION: Hauteur/Poids/Âge -->
+                            <div style="
+                                padding: 5px;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                                border-top: 1px solid #404040;
+                                border-bottom: 1px solid #404040;
+                            ">
+                                <div style="
+                                    display: flex;
+                                    gap: 9px;
+                                    text-align: center;
+                                    justify-content: center;
+                                ">
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.height_cm }}<span style="font-size: 5px; color: #999;">cm</span></div>
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.weight_kg }}<span style="font-size: 5px; color: #999;">kg</span></div>
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.age }}<span style="font-size: 5px; color: #999;">ans</span></div>
+                                </div>
+                            </div>
+
+                            <!-- BOTTOM SECTION: Pied + Style de jeu -->
+                            <div style="
+                                padding: 6px;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                                border-top: 1px solid #404040;
+                            ">
+                                <div style="
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: center;
+                                ">
+                                    <div style="
+                                        text-align: center;
+                                        flex: 1;
+                                    ">
+                                        <div style="color: #999; font-size: 5px; margin-bottom: 1px; text-transform: uppercase;">Pied</div>
+                                        <div style="color: #fff; font-size: 6px; font-weight: bold;">{{ player.get_preferred_foot_display }}</div>
+                                    </div>
+                                    <div style="
+                                        text-align: center;
+                                        flex: 1;
+                                    ">
+                                        <div style="color: #999; font-size: 5px; margin-bottom: 1px; text-transform: uppercase;">Style</div>
+                                        <div style="color: #fff; font-size: 6px; font-weight: bold;">{{ player.playing_style|default:"N/A" }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- ATTAQUANTS -->
+            {% if forwards %}
+            <div class="position-section">
+                <div class="position-header">
+                    <div>
+                        <h3 class="position-title">Attaquants</h3>
+                        <p class="position-count">{{ forwards|length }} joueur{{ forwards|length|pluralize }}</p>
+                    </div>
+                </div>
+                <div class="squad-grid">
+                    {% for player in forwards %}
+                    <a href="{% url 'players:player-detail' pk=player.pk %}" class="player-card-link">
+                        <!-- Carte joueur style FIFA - RÉDUITE DE 25% -->
+                        <div id="playerCard_{{ player.id }}" class="player-card-fifa" style="
+                            width: 210px;
+                            border-radius: 9px;
+                            overflow: hidden;
+                            box-shadow: 0 7.5px 30px rgba(0,0,0,0.5);
+                            border: 2px solid;
+                            border-color: #4a4a4a #1a1a1a #1a1a1a #4a4a4a;
+                            position: relative;
+                            display: flex;
+                            flex-direction: column;
+                            min-height: 337px;
+                            background-image: url('{% static 'images/geo.jpg' %}');
+                            background-size: cover;
+                            background-position: center;
+                            background-repeat: no-repeat;
+                        ">
+                            <!-- TOP SECTION -->
+                            <div style="
+                                padding: 9px;
+                                position: relative;
+                                z-index: 3;
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: flex-start;
+                            ">
+                                <!-- GAUCHE: Overall + Position -->
+                                <div style="
+                                    background: rgba(0,0,0,0.6);
+                                    padding: 6px 9px;
+                                    border-radius: 3px;
+                                    text-align: center;
+                                    backdrop-filter: blur(4px);
+                                ">
+                                    <div style="
+                                        font-size: 21px;
+                                        font-weight: bold;
+                                        color: #fff;
+                                        font-family: 'Bodoni Moda', serif;
+                                        line-height: 1;
+                                    ">{{ player.overall }}</div>
+                                    <div style="
+                                        font-size: 21px;
+                                        color: #fff;
+                                        font-weight: bold;
+                                        text-transform: uppercase;
+                                        font-family: 'Bodoni Moda', serif;
+                                        margin-top: 3px;
+                                        line-height: 1;
+                                    ">{{ player.position }}</div>
+                                </div>
+
+                                <!-- DROITE: Logo + Nom équipe -->
+                                <div style="
+                                    display: flex;
+                                    flex-direction: column;
+                                    align-items: center;
+                                    gap: 6px;
+                                ">
+                                    <div style="
+                                        width: 37px;
+                                        height: 37px;
+                                        background: rgba(255,255,255,0.1);
+                                        border-radius: 3px;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        border: 1px solid #404040;
+                                        backdrop-filter: blur(4px);
+                                    ">
+                                        <img src="{{ player.team.get_logo_url|default:'#' }}" alt="{{ player.team.name }}" style="
+                                            width: 100%;
+                                            height: 100%;
+                                            object-fit: contain;
+                                            padding: 2px;
+                                        ">
+                                    </div>
+                                    <div style="
+                                        color: #ccc;
+                                        font-size: 10px;
+                                        text-transform: uppercase;
+                                        font-weight: bold;
+                                        font-family: 'Bodoni Moda', serif;
+                                        text-align: center;
+                                        max-width: 50px;
+                                        line-height: 1.1;
+                                        background: rgba(0,0,0,0.6);
+                                        padding: 3px 5px;
+                                        border-radius: 3px;
+                                        backdrop-filter: blur(4px);
+                                    ">{{ player.team.name }}</div>
+                                </div>
+                            </div>
+
+                            <!-- MAIN SECTION: Image du joueur -->
+                            <div style="
+                                position: relative;
+                                flex: 1;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                overflow: hidden;
+                            ">
+                                <img src="{{ player.get_image_url }}" alt="{{ player.common_name }}" style="
+                                    width: 60%;
+                                    height: 60%;
+                                    object-fit: contain;
+                                    object-position: center;
+                                ">
+                            </div>
+
+                            <!-- NOM ET ÉTOILES SECTION -->
+                            <div style="
+                                padding: 7px;
+                                text-align: center;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                            ">
+                                <div style="
+                                    text-align: center;
+                                    color: #ffd700;
+                                    margin-bottom: 3px;
+                                    font-size: 8px;
+                                ">
+                                    {% if player.overall < 50 %}
+                                        ★☆☆☆☆
+                                    {% elif player.overall < 60 %}
+                                        ★★☆☆☆
+                                    {% elif player.overall < 70 %}
+                                        ★★★☆☆
+                                    {% elif player.overall < 80 %}
+                                        ★★★★☆
+                                    {% else %}
+                                        ★★★★★
+                                    {% endif %}
+                                </div>
+                                <h2 style="
+                                    color: #fff;
+                                    margin: 0;
+                                    font-size: 12px;
+                                    text-align: center;
+                                    font-weight: bold;
+                                    font-family: 'Bodoni Moda', serif;
+                                ">{{ player.common_name }}</h2>
+                            </div>
+
+                            <!-- INFOS SECTION: Hauteur/Poids/Âge -->
+                            <div style="
+                                padding: 5px;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                                border-top: 1px solid #404040;
+                                border-bottom: 1px solid #404040;
+                            ">
+                                <div style="
+                                    display: flex;
+                                    gap: 9px;
+                                    text-align: center;
+                                    justify-content: center;
+                                ">
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.height_cm }}<span style="font-size: 5px; color: #999;">cm</span></div>
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.weight_kg }}<span style="font-size: 5px; color: #999;">kg</span></div>
+                                    <div style="
+                                        font-size: 7px;
+                                        color: #ccc;
+                                    ">{{ player.age }}<span style="font-size: 5px; color: #999;">ans</span></div>
+                                </div>
+                            </div>
+
+                            <!-- BOTTOM SECTION: Pied + Style de jeu -->
+                            <div style="
+                                padding: 6px;
+                                position: relative;
+                                z-index: 3;
+                                background: rgba(0,0,0,0.6);
+                                backdrop-filter: blur(4px);
+                                border-top: 1px solid #404040;
+                            ">
+                                <div style="
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: center;
+                                ">
+                                    <div style="
+                                        text-align: center;
+                                        flex: 1;
+                                    ">
+                                        <div style="color: #999; font-size: 5px; margin-bottom: 1px; text-transform: uppercase;">Pied</div>
+                                        <div style="color: #fff; font-size: 6px; font-weight: bold;">{{ player.get_preferred_foot_display }}</div>
+                                    </div>
+                                    <div style="
+                                        text-align: center;
+                                        flex: 1;
+                                    ">
+                                        <div style="color: #999; font-size: 5px; margin-bottom: 1px; text-transform: uppercase;">Style</div>
+                                        <div style="color: #fff; font-size: 6px; font-weight: bold;">{{ player.playing_style|default:"N/A" }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        {% else %}
+        <div class="no-players-section">
+            <i class="fas fa-info-circle"></i>
+            <p style="margin: 0; font-size: 14px;">Aucun joueur dans cette equipe</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Journees - Ligua{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/matchdays.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 matchdays-container">
+    <h1 class="mb-4">Journees</h1>
+
+    <!-- SECTION 1: Journée Active (en haut) -->
+    {% if current_matchday %}
+    <div class="current-matchday-section mb-5">
+        <div class="current-matchday-header">
+            <div>
+                <h2 class="current-matchday-title">Journee {{ current_matchday.number }}</h2>
+                {% if current_matchday.name %}
+                <small class="text-muted">{{ current_matchday.name }}</small>
+                {% endif %}
+            </div>
+            <span class="matchday-badge-current">🔴 Journee Actuelle</span>
+        </div>
+
+        <div class="current-matchday-matches">
+            {% if current_matchday.matches.all %}
+                {% for match in current_matchday.matches.all %}
+                <div class="match-item">
+                    <div class="match-teams">
+                        <div class="team-info">
+                            <img src="{{ match.home_team.get_logo_url }}" alt="{{ match.home_team.name }}">
+                            <span class="team-name">{{ match.home_team.name }}</span>
+                        </div>
+
+                        <div class="match-score">
+                            {% if match.status == 'FINISHED' %}
+                            <p class="score">{{ match.home_team_goals }} - {{ match.away_team_goals }}</p>
+                            {% else %}
+                            <p class="score">-</p>
+                            {% endif %}
+                            <div class="status">{{ match.get_status_display_nice }}</div>
+                        </div>
+
+                        <div class="team-info">
+                            <span class="team-name">{{ match.away_team.name }}</span>
+                            <img src="{{ match.away_team.get_logo_url }}" alt="{{ match.away_team.name }}">
+                        </div>
+                    </div>
+
+                    <div class="match-time">
+                        <i class="fas fa-calendar"></i> {{ match.match_date|date:"d M Y - H:i" }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <p class="text-muted text-center py-3">Aucun match pour cette journee</p>
+            {% endif %}
+        </div>
+    </div>
+    <hr class="my-5">
+    {% endif %}
+
+    <!-- SECTION 2: Toutes les Journées (par ordre) -->
+    <h2 class="mb-4">Toutes les Journees</h2>
+
+    {% for matchday in matchdays %}
+    <div class="matchday-section">
+        <div class="matchday-header">
+            <div>
+                <h3 class="matchday-title">Journee {{ matchday.number }}</h3>
+                {% if matchday.name %}
+                <small class="text-light">{{ matchday.name }}</small>
+                {% endif %}
+            </div>
+            {% if matchday.is_current %}
+            <span class="matchday-badge">Journee Actuelle</span>
+            {% endif %}
+        </div>
+
+        <div class="matchday-matches">
+            {% if matchday.matches.all %}
+                {% for match in matchday.matches.all %}
+                <div class="match-item">
+                    <div class="match-teams">
+                        <div class="team-info">
+                            <img src="{{ match.home_team.get_logo_url }}" alt="{{ match.home_team.name }}">
+                            <span class="team-name">{{ match.home_team.name }}</span>
+                        </div>
+
+                        <div class="match-score">
+                            {% if match.status == 'FINISHED' %}
+                            <p class="score">{{ match.home_team_goals }} - {{ match.away_team_goals }}</p>
+                            {% else %}
+                            <p class="score">-</p>
+                            {% endif %}
+                            <div class="status">{{ match.get_status_display_nice }}</div>
+                        </div>
+
+                        <div class="team-info">
+                            <span class="team-name">{{ match.away_team.name }}</span>
+                            <img src="{{ match.away_team.get_logo_url }}" alt="{{ match.away_team.name }}">
+                        </div>
+                    </div>
+
+                    <div class="match-time">
+                        <i class="fas fa-calendar"></i> {{ match.match_date|date:"d M Y - H:i" }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <p class="text-muted text-center py-3">Aucun match pour cette journee</p>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">
+        Aucune journee disponible
+    </div>
+    {% endfor %}
+
+    {% if is_paginated %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">Premiere</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Precedent</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Derniere</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
